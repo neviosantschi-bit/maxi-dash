@@ -17,6 +17,7 @@
 <style>
 :root{--gold:#C9A24A;--fg:#F2EEE4;--mute:#A9A396;--dim:#2A2722;--red:#D9534A;--green:#7FB07A;--tile:#0F0E0C}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:'Barlow',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .c{font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
 #pages{display:flex;width:100vw;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -36,15 +37,41 @@ html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:'Barl
 .segs i{flex:1;border-radius:2px;background:#221F1A}
 .scale{display:flex;justify-content:space-between;font-size:2.8vmin;color:#77726A;letter-spacing:1px}
 /* ride */
-.ride{flex:1;display:grid;grid-template-columns:1fr 1.6fr 1fr;align-items:center;gap:2vmin;min-height:0}
-.side{display:flex;flex-direction:column;gap:4vmin}
+.ride{flex:1;display:grid;grid-template-columns:1fr 1.2fr .8fr;align-items:center;gap:3vmin;min-height:0}
+.side{display:flex;flex-direction:column;gap:3vmin}
 .side.r{align-items:flex-end;text-align:right}
 .speed{display:flex;flex-direction:column;align-items:center}
-.speed .n{font-size:40vmin;font-weight:700;line-height:.8;letter-spacing:-.04em}
-.speed .u{font-size:5vmin;letter-spacing:4px;color:var(--gold);margin-top:2vmin}
-.bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:2vmin;border-top:1px solid var(--dim);padding-top:2vmin}
-.bottom .val{font-size:6.5vmin}
-.bottom>div:last-child{text-align:right}
+.speed .n{font-size:34vmin;font-weight:700;line-height:.8;letter-spacing:-.04em}
+.speed .u{font-size:4.5vmin;letter-spacing:4px;color:var(--gold);margin-top:2vmin}
+.navp{display:flex;flex-direction:column;justify-content:center;gap:3vmin;min-width:0}
+.navon{display:flex;align-items:center;gap:3vmin;background:var(--tile);border:1px solid var(--dim);border-radius:14px;padding:2vmin 2.5vmin;width:100%;color:inherit;font:inherit;text-align:left;min-width:0}
+.navon svg{width:19vmin;height:19vmin;flex:none}
+.ninfo{min-width:0;display:flex;flex-direction:column;gap:.8vmin}
+.ndist{font-size:10vmin;font-weight:700;line-height:1;white-space:nowrap}
+.nstreet{font-size:3.6vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrem{font-size:3.2vmin;color:var(--mute)}
+.navbtn{min-height:12vmin;min-width:44px;border:none;border-radius:12px;background:#1A1916;color:var(--fg);font:inherit;font-size:4.5vmin;font-weight:600;display:flex;align-items:center;gap:2vmin;padding:0 3.5vmin;align-self:flex-start}
+.navbtn svg{width:6vmin;height:6vmin;color:var(--gold)}
+.mstrip{display:flex;align-items:center;gap:3vmin;border-top:1px solid var(--dim);padding-top:2vmin}
+.mcov{width:13vmin;height:13vmin;border-radius:8px;background:#14120E center/cover no-repeat;flex:none;border:1px solid var(--dim)}
+.mtxt{flex:1;min-width:0}
+.mtxt .mt{font-size:5vmin;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtxt .ma{font-size:3.4vmin;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbtns{display:flex;gap:2vmin}
+.mbtns button{width:17vmin;height:13vmin;min-width:56px;min-height:48px;border:none;border-radius:12px;background:#1A1916;color:var(--fg);display:flex;align-items:center;justify-content:center}
+.mbtns button.main{background:var(--gold);color:#000}
+.mbtns svg{width:7vmin;height:7vmin;min-width:22px;min-height:22px}
+/* nav dialog */
+#navdlg{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:950;display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px 16px}
+#navdlg[hidden]{display:none}
+.dlg{width:min(720px,100%);background:#0F0E0C;border:1px solid var(--dim);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto}
+.dlg .row{display:flex;gap:8px}
+.dlg input{flex:1;min-width:0;min-height:48px;border-radius:10px;border:1px solid var(--dim);background:#000;color:var(--fg);font:inherit;font-size:17px;padding:0 14px;-webkit-user-select:text;user-select:text}
+.dlg button{min-height:48px;padding:0 16px;border-radius:10px;border:none;background:#1A1916;color:var(--fg);font:inherit;font-size:16px}
+.dlg .gold{background:var(--gold);color:#000;font-weight:600}
+#nav-results button{display:block;width:100%;text-align:left;margin-bottom:6px;line-height:1.3;padding:10px 14px}
+#nav-results small{color:var(--mute)}
+#nav-status{color:var(--mute);font-size:15px;min-height:1em}
 /* g */
 .gwrap{flex:1;display:grid;grid-template-columns:auto 1fr auto;gap:4vmin;align-items:center;min-height:0}
 #gsvg{height:62vmin;width:62vmin}
@@ -103,9 +130,11 @@ button.tile:active{background:#1A1814}
 @media (orientation:portrait){
   .ride{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:space-evenly}
   .speed{grid-column:1/3;order:-1}
-  .speed .n{font-size:46vmin}
-  .bottom{grid-template-columns:1fr 1fr}
-  .bottom>div:nth-child(2n){text-align:right}
+  .speed .n{font-size:44vmin}
+  .navon svg{width:16vmin;height:16vmin}
+  .navp{grid-column:1/3}
+  .side.r{grid-column:1/3;flex-direction:row;justify-content:space-between}
+  .mbtns button{width:15vmin}
   .gwrap{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
   #gsvg{grid-column:1/3;justify-self:center;height:70vmin;width:70vmin}
   .list{border-left:none;padding-left:0}
@@ -130,21 +159,31 @@ button.tile:active{background:#1A1814}
     <div class="scale c"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span style="color:var(--red)">50</span><span style="color:var(--red)">60 km/h</span></div>
   </div>
   <div class="ride">
-    <div class="side c">
-      <div class="stack"><span class="lbl">Max speed</span><span class="val" id="r-max">0<small> km/h</small></span></div>
-      <div class="stack"><span class="lbl">Average</span><span class="val" id="r-avg">0<small> km/h</small></span></div>
+    <div class="navp">
+      <button type="button" class="navon" id="nav-on" hidden aria-label="Navigation, tap for options">
+        <span id="nav-arrow"></span>
+        <span class="ninfo"><span class="ndist c" id="nav-dist">–</span><span class="nstreet" id="nav-street"></span><span class="nrem c" id="nav-rem"></span></span>
+      </button>
+      <div id="nav-off" class="side c">
+        <button type="button" class="navbtn c" id="nav-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Navigate</button>
+        <div class="stack"><span class="lbl">Max speed</span><span class="val" id="r-max">0<small> km/h</small></span></div>
+      </div>
     </div>
     <div class="speed c"><span class="n" id="r-speed">0</span><span class="u">KM/H</span></div>
     <div class="side r c">
+      <div class="stack" style="align-items:flex-end"><span class="lbl">Trip</span><span class="val" id="r-trip">0.0<small> km</small></span></div>
+      <div class="stack" style="align-items:flex-end"><span class="lbl">Range</span><span class="val" id="r-range">–<small> km</small></span></div>
       <div class="stack" style="align-items:flex-end"><span class="lbl">Lean</span><span class="val" id="r-lean">0°</span></div>
-      <div class="stack" style="align-items:flex-end"><span class="lbl">Altitude</span><span class="val" id="r-alt">–<small> m</small></span></div>
     </div>
   </div>
-  <div class="bottom c">
-    <div class="stack"><span class="lbl">Trip</span><span class="val" id="r-trip">0.0<small> km</small></span></div>
-    <div class="stack"><span class="lbl">Odo</span><span class="val" id="r-odo">0<small> km</small></span></div>
-    <div class="stack"><span class="lbl">Ride time</span><span class="val" id="r-time">0:00</span></div>
-    <div class="stack"><span class="lbl">Range</span><span class="val" id="r-range">–<small> km</small></span></div>
+  <div class="mstrip">
+    <div class="mcov" id="h-cover" role="img" aria-label="Album cover"></div>
+    <div class="mtxt"><div class="mt c" id="h-title">Music</div><div class="ma" id="h-artist">Connect Spotify on the Music page</div></div>
+    <div class="mbtns">
+      <button type="button" data-sp="prev" aria-label="Previous track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button type="button" data-sp="play" class="main" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="sp-icon"><path d="M7 5v14l12-7z"/></svg></button>
+      <button type="button" data-sp="next" aria-label="Next track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
   </div>
 </section>
 
@@ -211,9 +250,9 @@ button.tile:active{background:#1A1814}
       <div class="martist" id="m-artist">Connect Spotify to see and control what's playing.</div>
       <div class="bar"><i id="m-prog"></i></div>
       <div class="mctl">
-        <button type="button" id="m-prev" aria-label="Previous track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-        <button type="button" id="m-play" class="main" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="m-playicon"><path d="M7 5v14l12-7z"/></svg></button>
-        <button type="button" id="m-next" aria-label="Next track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <button type="button" data-sp="prev" aria-label="Previous track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button type="button" data-sp="play" class="main" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="sp-icon"><path d="M7 5v14l12-7z"/></svg></button>
+        <button type="button" data-sp="next" aria-label="Next track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
       </div>
       <div class="mset" id="m-set"><button type="button" class="gold" id="m-connect">Connect Spotify</button><button type="button" id="m-setup">Client ID</button><a href="spotify:" id="m-open">Open Spotify</a></div>
       <div class="martist" id="m-msg" style="font-size:3.2vmin"></div>
@@ -237,6 +276,16 @@ button.tile:active{background:#1A1814}
 </div>
 
 <div id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+
+
+<div id="navdlg" hidden>
+  <div class="dlg" role="dialog" aria-label="Navigation">
+    <div class="row"><input id="nav-q" type="search" enterkeyhint="search" placeholder="Where to? Address or place" aria-label="Destination"><button type="button" class="gold" id="nav-search">Search</button><button type="button" id="nav-close" aria-label="Close">✕</button></div>
+    <div id="nav-status"></div>
+    <div id="nav-results"></div>
+    <button type="button" id="nav-stop" hidden>Stop navigation</button>
+  </div>
+</div>
 
 <div id="start">
   <h1 class="c">MAXI <span>DASH</span></h1>
@@ -324,6 +373,7 @@ function onPos(p){
   R.speed=v; if(kmh>R.max) R.max=kmh;
   if(good){ R.last=pt; R.lastT=t; } else if(!R.last){ R.last=pt; R.lastT=t; }
   R.lastSpeed=v;
+  if(good && NAV.active) navUpdate(pt);
   // route for map
   if(good){
     const lr=R.route[R.route.length-1];
@@ -403,6 +453,7 @@ function render(){
   document.querySelectorAll('[data-gps]').forEach(e=>{ if(e.textContent!==gps){ e.textContent=gps; e.className=cls; } });
 
   updateLean();
+  navRender();
   R.shown += (R.speed*3.6 - R.shown)*0.35;
   const sp=Math.round(R.shown);
   set('r-speed', String(sp));
@@ -410,17 +461,14 @@ function render(){
   segEls.forEach((s,i)=>{ const at=(i+1)/NSEG*60; s.style.background = at<=R.shown+0.01 ? (at>45?'#D9534A':'#C9A24A') : (at>45?'#3A1C1A':'#221F1A'); });
 
   set('r-max', Math.round(R.max)+'<small> km/h</small>');
-  const avg = R.tripSec>5 ? km(R.trip)/(R.tripSec/3600) : 0;
-  set('r-avg', Math.round(avg)+'<small> km/h</small>');
   const la=Math.round(Math.abs(R.lean)), side = la<1?'':(R.lean<0?'L ':'R ');
   set('r-lean', side+la+'°'); set('g-lean', side+la+'°');
   const altTxt = R.alt==null?'–':Math.round(R.alt);
-  set('r-alt', altTxt+'<small> m</small>'); set('m-alt', altTxt+'<small> m</small>');
+  set('m-alt', altTxt+'<small> m</small>');
   set('m-climb', '+'+Math.round(R.climb)+'<small> m</small>');
   const tripTxt = fmt1(km(R.trip))+'<small> km</small>';
   set('r-trip', tripTxt); set('m-trip', tripTxt); set('b-trip', tripTxt);
-  set('r-odo', Math.round(km(S.odo))+'<small> km</small>'); set('b-odo', Math.round(km(S.odo))+'<small> km</small>');
-  set('r-time', hm(R.tripSec));
+  set('b-odo', Math.round(km(S.odo))+'<small> km</small>');
   const range = Math.max(0, S.tankRange - km(S.fuelKm));
   const rTxt = '~'+Math.round(range)+'<small> km</small>';
   set('r-range', rTxt); set('b-range', rTxt);
@@ -494,25 +542,140 @@ async function spApi(method, path){
   if(r.status===204 || !r.headers.get('content-type')?.includes('json')) return {};
   return r.json();
 }
+function spShow(title, artist, img){
+  set('m-title', title); set('h-title', title); set('m-artist', artist); set('h-artist', artist);
+  if(img){ const u='url("'+img+'")'; $('m-cover').style.backgroundImage=u; $('h-cover').style.backgroundImage=u; }
+}
 async function spPoll(){
   if(!SP.tok){ $('m-connect').style.display=''; return; }
   $('m-connect').style.display='none';
   let j; try{ j=await spApi('GET',''); }catch(e){ return; }
-  if(!j || !j.item){ if(j) { set('m-title','Nothing playing'); set('m-artist','Start a song in Spotify.'); } return; }
+  if(!j || !j.item){ if(j) spShow('Nothing playing','Start a song in Spotify.'); return; }
   SP.playing=!!j.is_playing;
-  set('m-title', j.item.name.replace(/</g,'&lt;'));
-  set('m-artist', (j.item.artists||[]).map(a=>a.name).join(', ').replace(/</g,'&lt;'));
-  const img=j.item.album?.images?.[0]?.url; if(img) $('m-cover').style.backgroundImage='url("'+img+'")';
+  spShow(j.item.name.replace(/</g,'&lt;'), (j.item.artists||[]).map(a=>a.name).join(', ').replace(/</g,'&lt;'), j.item.album?.images?.[0]?.url);
   $('m-prog').style.width=(100*(j.progress_ms||0)/(j.item.duration_ms||1)).toFixed(1)+'%';
-  $('m-playicon').innerHTML = SP.playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 5v14l12-7z"/>';
+  const ic = SP.playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 5v14l12-7z"/>';
+  document.querySelectorAll('.sp-icon').forEach(e=>{ if(e.innerHTML!==ic) e.innerHTML=ic; });
 }
 $('m-connect').onclick=spConnect;
 $('m-setup').onclick=spSetup;
-$('m-play').onclick=async()=>{ await spApi('PUT', SP.playing?'/pause':'/play'); SP.playing=!SP.playing; setTimeout(spPoll,400); };
-$('m-next').onclick=async()=>{ await spApi('POST','/next'); setTimeout(spPoll,600); };
-$('m-prev').onclick=async()=>{ await spApi('POST','/previous'); setTimeout(spPoll,600); };
+const spAct={
+  play: async()=>{ await spApi('PUT', SP.playing?'/pause':'/play'); SP.playing=!SP.playing; setTimeout(spPoll,400); },
+  next: async()=>{ await spApi('POST','/next'); setTimeout(spPoll,600); },
+  prev: async()=>{ await spApi('POST','/previous'); setTimeout(spPoll,600); }
+};
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{
+  if(!SP.tok){ spShow('Not connected','Open the Music page and tap Connect Spotify.'); return; }
+  spAct[b.dataset.sp]();
+}));
 spHandleRedirect().then(spPoll);
 setInterval(spPoll,4000);
+
+// ---------- navigation (OpenStreetMap, bike routing = no motorways) ----------
+const NAV={active:false,steps:[],i:0,dest:null,name:'',coords:[],offCount:0,lastRoute:0,near:false,prevD:Infinity,busy:false,arrived:0};
+let planLine=null;
+const navEl={on:$('nav-on'),off:$('nav-off'),dlg:$('navdlg'),q:$('nav-q'),res:$('nav-results'),st:$('nav-status'),stop:$('nav-stop')};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function navOpen(){ navEl.dlg.hidden=false; navEl.stop.hidden=!NAV.active; navEl.st.textContent = NAV.active ? 'Going to: '+NAV.name : ''; setTimeout(()=>navEl.q.focus(),50); }
+function navClose(){ navEl.dlg.hidden=true; navEl.q.blur(); }
+$('nav-open').onclick=navOpen; navEl.on.onclick=navOpen; $('nav-close').onclick=navClose;
+navEl.stop.onclick=()=>{ navStop(); navClose(); };
+async function navSearch(){
+  const q=navEl.q.value.trim(); if(!q) return;
+  navEl.st.textContent='Searching…'; navEl.res.innerHTML='';
+  let url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=ch,de,fr,it,at,li&q='+encodeURIComponent(q);
+  if(R.last){ const d=.6; url+=`&viewbox=${R.last.lon-d},${R.last.lat+d},${R.last.lon+d},${R.last.lat-d}`; }
+  try{
+    const r=await fetch(url,{headers:{'Accept-Language':'de,en'}}); const j=await r.json();
+    if(!j.length){ navEl.st.textContent='Nothing found. Try street + town.'; return; }
+    navEl.st.textContent='Pick your destination:';
+    navEl.res.innerHTML=j.map((x,k)=>{ const parts=x.display_name.split(', '); return `<button type="button" data-k="${k}">${esc(parts.slice(0,2).join(', '))}<br><small>${esc(parts.slice(2,5).join(', '))}</small></button>`; }).join('');
+    navEl.res.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const x=j[+b.dataset.k]; navStart({lat:+x.lat,lon:+x.lon}, x.display_name.split(', ').slice(0,2).join(', ')); });
+  }catch(e){ navEl.st.textContent='Search needs internet.'; }
+}
+$('nav-search').onclick=navSearch;
+navEl.q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); navSearch(); } });
+
+async function navRoute(from){
+  if(NAV.busy) return false; NAV.busy=true; NAV.lastRoute=Date.now();
+  try{
+    const u=`https://routing.openstreetmap.de/routed-bike/route/v1/driving/${from.lon},${from.lat};${NAV.dest.lon},${NAV.dest.lat}?overview=full&geometries=geojson&steps=true`;
+    const r=await fetch(u); const j=await r.json();
+    if(j.code!=='Ok' || !j.routes?.length) throw new Error(j.code||'no route');
+    const rt=j.routes[0];
+    NAV.coords=rt.geometry.coordinates.map(c=>[c[1],c[0]]);
+    NAV.steps=rt.legs[0].steps.map(st=>({type:st.maneuver.type,mod:st.maneuver.modifier||'straight',exit:st.maneuver.exit,loc:{lat:st.maneuver.location[1],lon:st.maneuver.location[0]},name:st.name||st.ref||'',dist:st.distance}));
+    NAV.i=0; NAV.near=false; NAV.prevD=Infinity; NAV.offCount=0;
+    if(map){ if(!planLine) planLine=L.polyline([], {color:'#F2EEE4',weight:4,opacity:.55,dashArray:'6 8'}).addTo(map); planLine.setLatLngs(NAV.coords); }
+    return true;
+  }catch(e){ return false; }
+  finally{ NAV.busy=false; }
+}
+async function navStart(dest,name){
+  if(!R.last){ navEl.st.textContent='Waiting for GPS… tap START first and wait for the green GPS.'; return; }
+  NAV.dest=dest; NAV.name=name; navEl.st.textContent='Calculating route…';
+  const ok=await navRoute(R.last);
+  if(!ok){ navEl.st.textContent='No route found (needs internet).'; return; }
+  NAV.active=true; NAV.arrived=0; navClose(); navRender();
+  if(map && planLine) map.fitBounds(planLine.getBounds(),{padding:[20,20]});
+}
+function navStop(){ NAV.active=false; NAV.steps=[]; if(planLine) planLine.setLatLngs([]); navRender(); }
+
+// distance from point to route line (metres, flat-earth approx is fine for this)
+function distToRoute(pt){
+  const k=Math.cos(pt.lat*Math.PI/180)*111320, m=110540; let best=Infinity;
+  for(let i=1;i<NAV.coords.length;i++){
+    const ax=(NAV.coords[i-1][1]-pt.lon)*k, ay=(NAV.coords[i-1][0]-pt.lat)*m, bx=(NAV.coords[i][1]-pt.lon)*k, by=(NAV.coords[i][0]-pt.lat)*m;
+    const dx=bx-ax, dy=by-ay, l2=dx*dx+dy*dy; let t=l2? -(ax*dx+ay*dy)/l2 : 0; t=Math.max(0,Math.min(1,t));
+    const d=Math.hypot(ax+t*dx, ay+t*dy); if(d<best) best=d;
+  }
+  return best;
+}
+function navUpdate(pt){
+  if(!NAV.active || !NAV.steps.length) return;
+  const nx=NAV.steps[NAV.i+1];
+  if(!nx){ return; }
+  const d=hav(pt,nx.loc);
+  if(nx.type==='arrive' && d<30){ if(!NAV.arrived) NAV.arrived=Date.now(); }
+  else if(d<15 || (NAV.near && d>NAV.prevD+8)){ NAV.i++; NAV.near=false; NAV.prevD=Infinity; }
+  else { if(d<40) NAV.near=true; NAV.prevD=Math.min(NAV.prevD,d); }
+  // off route? -> new route
+  if(distToRoute(pt)>45){ NAV.offCount++; if(NAV.offCount>=3 && Date.now()-NAV.lastRoute>15000) navRoute(pt); }
+  else NAV.offCount=0;
+  if(NAV.arrived && Date.now()-NAV.arrived>15000) navStop();
+}
+function arrowSVG(st){
+  const g='#C9A24A';
+  if(!st) return '';
+  if(st.type==='arrive') return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 92V12" stroke="${g}" stroke-width="9" stroke-linecap="round"/><path d="M34 14h40l-9 14 9 14H34z" fill="${g}"/></svg>`;
+  if(st.type==='roundabout'||st.type==='rotary'||st.type==='roundabout turn'){
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="20" fill="none" stroke="${g}" stroke-width="9"/><path d="M50 92V62" stroke="${g}" stroke-width="9" stroke-linecap="round"/><text x="50" y="50" fill="#F2EEE4" font-size="24" font-weight="700" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif">${st.exit||''}</text></svg>`;
+  }
+  const A={'straight':0,'slight right':40,'right':90,'sharp right':135,'slight left':-40,'left':-90,'sharp left':-135};
+  if(st.mod==='uturn') return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M64 92V40a16 16 0 0 0-32 0v30" fill="none" stroke="${g}" stroke-width="10" stroke-linecap="round"/><path d="M18 64h28L32 86z" fill="${g}"/></svg>`;
+  const th=(A[st.mod]??0)*Math.PI/180, L=26;
+  const px=50, py=54, ex=px+L*Math.sin(th), ey=py-L*Math.cos(th);
+  const tx=px+(L+16)*Math.sin(th), ty=py-(L+16)*Math.cos(th);
+  const nx=Math.cos(th), ny=Math.sin(th);
+  const h=`${(ex+13*nx).toFixed(1)},${(ey+13*ny).toFixed(1)} ${(ex-13*nx).toFixed(1)},${(ey-13*ny).toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 94V${py} L${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${g}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><polygon points="${h}" fill="${g}"/></svg>`;
+}
+const fmtDist=d=> d<30?'Now' : d<300? Math.round(d/10)*10+' m' : d<1000? Math.round(d/50)*50+' m' : (d/1000).toFixed(1)+' km';
+let lastArrowKey='';
+function navRender(){
+  navEl.on.hidden=!NAV.active; navEl.off.hidden=NAV.active;
+  if(!NAV.active || !NAV.steps.length || !R.last) return;
+  const nx=NAV.steps[NAV.i+1]; if(!nx) return;
+  const d=hav(R.last,nx.loc);
+  let rem=d; for(let j=NAV.i+1;j<NAV.steps.length;j++) rem+=NAV.steps[j].dist;
+  const key=nx.type+nx.mod+nx.exit; if(key!==lastArrowKey){ $('nav-arrow').innerHTML=arrowSVG(nx); lastArrowKey=key; }
+  if(NAV.arrived){ set('nav-dist','Arrived'); set('nav-street', esc(NAV.name)); set('nav-rem',''); return; }
+  set('nav-dist', fmtDist(d));
+  const label = (nx.type==='roundabout'||nx.type==='rotary') ? 'Exit '+(nx.exit||'')+(nx.name?' · '+nx.name:'') : (nx.name || (nx.type==='arrive'?NAV.name:''));
+  set('nav-street', esc(label));
+  const min=Math.max(1,Math.round(rem/1000/25*60));
+  set('nav-rem', (rem/1000).toFixed(1)+' km · '+min+' min');
+}
 
 // ---------- start ----------
 async function begin(demo){
