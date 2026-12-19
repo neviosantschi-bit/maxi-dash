@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maxi Dash">
+<meta name="theme-color" content="#000000">
+<title>Maxi Dash</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--gold:#C9A24A;--fg:#F2EEE4;--mute:#A9A396;--dim:#2A2722;--red:#D9534A;--green:#7FB07A;--tile:#0F0E0C}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:'Barlow',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.c{font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
+#pages{display:flex;width:100vw;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100vw;height:100%;scroll-snap-align:start;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:2vmin;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:4.2vmin;letter-spacing:1px;color:var(--mute)}
+.top .t{display:flex;align-items:center;gap:8px;color:var(--fg);font-weight:600}
+.top .clock{color:var(--fg);font-weight:600;font-size:5vmin}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--gold);display:inline-block}
+.lbl{font-size:3vmin;letter-spacing:2px;color:var(--mute);text-transform:uppercase}
+.val{font-weight:600;line-height:1;font-size:9vmin}
+.val small{font-size:.45em;color:var(--mute);font-weight:500}
+.stack{display:flex;flex-direction:column;gap:.5vmin}
+.bar{height:5px;background:#222;border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--gold);border-radius:3px}
+.segs{display:flex;gap:3px;height:4.5vmin;align-items:flex-end}
+.segs i{flex:1;border-radius:2px;background:#221F1A}
+.scale{display:flex;justify-content:space-between;font-size:2.8vmin;color:#77726A;letter-spacing:1px}
+/* ride */
+.ride{flex:1;display:grid;grid-template-columns:1fr 1.6fr 1fr;align-items:center;gap:2vmin;min-height:0}
+.side{display:flex;flex-direction:column;gap:4vmin}
+.side.r{align-items:flex-end;text-align:right}
+.speed{display:flex;flex-direction:column;align-items:center}
+.speed .n{font-size:40vmin;font-weight:700;line-height:.8;letter-spacing:-.04em}
+.speed .u{font-size:5vmin;letter-spacing:4px;color:var(--gold);margin-top:2vmin}
+.bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:2vmin;border-top:1px solid var(--dim);padding-top:2vmin}
+.bottom .val{font-size:6.5vmin}
+.bottom>div:last-child{text-align:right}
+/* g */
+.gwrap{flex:1;display:grid;grid-template-columns:auto 1fr auto;gap:4vmin;align-items:center;min-height:0}
+#gsvg{height:62vmin;width:62vmin}
+.lean{display:flex;flex-direction:column;align-items:center;gap:1vmin}
+.lean .n{font-size:24vmin;font-weight:700;line-height:.9;white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:2.2vmin;border-left:1px solid var(--dim);padding-left:4vmin}
+.list .val{font-size:6.5vmin}
+/* map */
+.mwrap{flex:1;display:grid;grid-template-columns:1fr auto;gap:3vmin;min-height:0}
+#map{border-radius:14px;border:1px solid var(--dim);background:#0B0B0A;min-height:0;position:relative}
+#map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(1.15) saturate(.4)}
+#map .leaflet-control-attribution{background:rgba(0,0,0,.6);color:#888;font-size:9px}
+#map .leaflet-control-attribution a{color:#aaa}
+.zoom{position:absolute;right:8px;top:8px;z-index:500;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border:none;border-radius:8px;background:#1A1916;color:var(--fg);font-size:24px;font-family:inherit}
+.mside{display:flex;flex-direction:column;justify-content:space-between;min-width:30vmin}
+.mside .val{font-size:7.5vmin}
+#nomap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:3.5vmin;text-align:center;padding:20px}
+/* music */
+.mus{flex:1;display:grid;grid-template-columns:auto 1fr;gap:4vmin;align-items:center;min-height:0}
+.cover{width:52vmin;height:52vmin;border-radius:14px;background:#14120E center/cover no-repeat;border:1px solid var(--dim)}
+.minfo{display:flex;flex-direction:column;gap:2.5vmin;min-width:0}
+.mtitle{font-size:8vmin;font-weight:600;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.martist{font-size:4.5vmin;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mctl{display:flex;gap:3vmin;margin-top:1vmin}
+.mctl button{flex:1;height:20vmin;min-height:60px;border:none;border-radius:14px;background:#1A1916;color:var(--fg);display:flex;align-items:center;justify-content:center}
+.mctl button.main{background:var(--gold);color:#000}
+.mctl svg{width:9vmin;height:9vmin;min-width:28px;min-height:28px}
+.mset{display:flex;gap:10px;flex-wrap:wrap}
+.mset button,.mset a{min-height:44px;padding:0 18px;border-radius:10px;border:none;background:#1A1916;color:var(--fg);font:inherit;font-size:16px;display:inline-flex;align-items:center;text-decoration:none}
+.mset button.gold{background:var(--gold);color:#000;font-weight:600}
+/* bike */
+.tiles{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:2vmin;min-height:0}
+.tile{background:var(--tile);border:1px solid var(--dim);border-radius:12px;padding:2.5vmin 3vmin;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:inherit;font:inherit}
+button.tile{cursor:pointer}
+button.tile:active{background:#1A1814}
+.tile .val{font-size:8vmin}
+.tile .hint{font-size:2.6vmin;color:var(--mute)}
+.tile .hint b{color:var(--gold);font-weight:600}
+/* dots */
+#dots{position:fixed;left:50%;transform:translateX(-50%);bottom:max(6px,env(safe-area-inset-bottom));display:flex;gap:6px;z-index:900;pointer-events:none}
+#dots i{width:7px;height:7px;border-radius:4px;background:#3A3630;transition:width .2s}
+#dots i.on{width:18px;background:var(--gold)}
+/* start */
+#start{position:fixed;inset:0;z-index:1000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;padding:24px;text-align:center}
+#start h1{margin:0;font-size:12vmin;font-weight:700;letter-spacing:1px}
+#start h1 span{color:var(--gold)}
+#start p{margin:0;color:var(--mute);font-size:3.6vmin;max-width:640px;line-height:1.4}
+#start .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:2vmin}
+#start button{min-height:52px;padding:0 32px;border-radius:12px;border:none;font-size:20px;font-weight:600;font-family:inherit;letter-spacing:1px}
+#go{background:var(--gold);color:#000}
+#demo{background:#1A1916;color:var(--fg)}
+#msg{color:var(--red);font-size:3.4vmin;min-height:1em}
+.warn{color:var(--red)!important}
+.ok{color:var(--green)!important}
+@media (orientation:portrait){
+  .ride{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:space-evenly}
+  .speed{grid-column:1/3;order:-1}
+  .speed .n{font-size:46vmin}
+  .bottom{grid-template-columns:1fr 1fr}
+  .bottom>div:nth-child(2n){text-align:right}
+  .gwrap{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+  #gsvg{grid-column:1/3;justify-self:center;height:70vmin;width:70vmin}
+  .list{border-left:none;padding-left:0}
+  .mwrap{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  .mside{flex-direction:row;flex-wrap:wrap;gap:3vmin}
+  .tiles{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}
+  .mus{grid-template-columns:1fr;justify-items:center}
+  .cover{width:60vmin;height:60vmin}
+  .minfo{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="pages">
+
+<!-- 1 RIDE -->
+<section class="page" aria-label="Ride">
+  <div class="top c"><span class="t"><span class="dot"></span>MAXI S</span><span class="clock" data-clock>--:--</span><span data-gps>GPS …</span></div>
+  <div class="stack">
+    <div class="segs" id="segs" aria-hidden="true"></div>
+    <div class="scale c"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span style="color:var(--red)">50</span><span style="color:var(--red)">60 km/h</span></div>
+  </div>
+  <div class="ride">
+    <div class="side c">
+      <div class="stack"><span class="lbl">Max speed</span><span class="val" id="r-max">0<small> km/h</small></span></div>
+      <div class="stack"><span class="lbl">Average</span><span class="val" id="r-avg">0<small> km/h</small></span></div>
+    </div>
+    <div class="speed c"><span class="n" id="r-speed">0</span><span class="u">KM/H</span></div>
+    <div class="side r c">
+      <div class="stack" style="align-items:flex-end"><span class="lbl">Lean</span><span class="val" id="r-lean">0°</span></div>
+      <div class="stack" style="align-items:flex-end"><span class="lbl">Altitude</span><span class="val" id="r-alt">–<small> m</small></span></div>
+    </div>
+  </div>
+  <div class="bottom c">
+    <div class="stack"><span class="lbl">Trip</span><span class="val" id="r-trip">0.0<small> km</small></span></div>
+    <div class="stack"><span class="lbl">Odo</span><span class="val" id="r-odo">0<small> km</small></span></div>
+    <div class="stack"><span class="lbl">Ride time</span><span class="val" id="r-time">0:00</span></div>
+    <div class="stack"><span class="lbl">Range</span><span class="val" id="r-range">–<small> km</small></span></div>
+  </div>
+</section>
+
+<!-- 2 G-FORCE -->
+<section class="page" aria-label="G-force">
+  <div class="top c"><span class="t"><span class="dot"></span>G-FORCE</span><span class="clock" data-clock>--:--</span><span data-gps>GPS …</span></div>
+  <div class="gwrap">
+    <svg id="gsvg" viewBox="0 0 300 300" role="img" aria-label="G-force circle">
+      <circle cx="150" cy="150" r="140" fill="none" stroke="#2A2722" stroke-width="2"/>
+      <circle cx="150" cy="150" r="93" fill="none" stroke="#2A2722" stroke-width="2"/>
+      <circle cx="150" cy="150" r="47" fill="none" stroke="#2A2722" stroke-width="2"/>
+      <line x1="10" y1="150" x2="290" y2="150" stroke="#2A2722" stroke-width="2"/>
+      <line x1="150" y1="10" x2="150" y2="290" stroke="#2A2722" stroke-width="2"/>
+      <rect x="122" y="12" width="56" height="20" fill="#000"/>
+      <rect x="122" y="268" width="56" height="20" fill="#000"/>
+      <text x="150" y="27" fill="#A9A396" font-family="Barlow Condensed" font-size="15" text-anchor="middle">BRAKE</text>
+      <text x="150" y="283" fill="#A9A396" font-family="Barlow Condensed" font-size="15" text-anchor="middle">ACCEL</text>
+      <text x="156" y="104" fill="#77726A" font-family="Barlow Condensed" font-size="13">0.3 g</text>
+      <text x="156" y="58" fill="#77726A" font-family="Barlow Condensed" font-size="13">0.6 g</text>
+      <polyline id="gtrail" fill="none" stroke="#C9A24A" stroke-opacity=".35" stroke-width="2" points=""/>
+      <circle id="gdot" cx="150" cy="150" r="11" fill="#C9A24A"/>
+    </svg>
+    <div class="lean c">
+      <span class="lbl">Lean</span>
+      <span class="n" id="g-lean">0°</span>
+      <div style="display:flex;gap:5vmin;margin-top:1vmin">
+        <div class="stack" style="align-items:center"><span class="lbl">Max L</span><span class="val" style="color:var(--gold);font-size:7vmin" id="g-ml">0°</span></div>
+        <div class="stack" style="align-items:center"><span class="lbl">Max R</span><span class="val" style="color:var(--gold);font-size:7vmin" id="g-mr">0°</span></div>
+      </div>
+    </div>
+    <div class="list c">
+      <div class="stack"><span class="lbl">Max brake</span><span class="val" id="g-mb">0.00 g</span></div>
+      <div class="stack"><span class="lbl">Max accel</span><span class="val" id="g-ma">0.00 g</span></div>
+      <div class="stack"><span class="lbl">0–30 km/h</span><span class="val" id="g-30">–</span></div>
+      <div class="stack"><span class="lbl">0–45 km/h</span><span class="val" id="g-45">–</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 MAP -->
+<section class="page" aria-label="Map">
+  <div class="top c"><span class="t"><span class="dot" style="background:var(--red)"></span>MAP · ROUTE</span><span class="clock" data-clock>--:--</span><span data-gps>GPS …</span></div>
+  <div class="mwrap">
+    <div id="map">
+      <div id="nomap">Map needs internet. Speed, km and route still record.</div>
+      <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+    </div>
+    <div class="mside c">
+      <div class="stack"><span class="lbl">Speed</span><span class="val" style="font-size:11vmin" id="m-speed">0<small> km/h</small></span></div>
+      <div class="stack"><span class="lbl">Altitude</span><span class="val" id="m-alt">–<small> m</small></span></div>
+      <div class="stack"><span class="lbl">Climb</span><span class="val" id="m-climb">+0<small> m</small></span></div>
+      <div class="stack"><span class="lbl">Route</span><span class="val" id="m-trip">0.0<small> km</small></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 MUSIC -->
+<section class="page" aria-label="Music">
+  <div class="top c"><span class="t"><span class="dot"></span>MUSIC</span><span class="clock" data-clock>--:--</span><span data-gps>GPS …</span></div>
+  <div class="mus">
+    <div class="cover" id="m-cover" role="img" aria-label="Album cover"></div>
+    <div class="minfo">
+      <div class="mtitle c" id="m-title">Not connected</div>
+      <div class="martist" id="m-artist">Connect Spotify to see and control what's playing.</div>
+      <div class="bar"><i id="m-prog"></i></div>
+      <div class="mctl">
+        <button type="button" id="m-prev" aria-label="Previous track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button type="button" id="m-play" class="main" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="m-playicon"><path d="M7 5v14l12-7z"/></svg></button>
+        <button type="button" id="m-next" aria-label="Next track"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      </div>
+      <div class="mset" id="m-set"><button type="button" class="gold" id="m-connect">Connect Spotify</button><button type="button" id="m-setup">Client ID</button><a href="spotify:" id="m-open">Open Spotify</a></div>
+      <div class="martist" id="m-msg" style="font-size:3.2vmin"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 BIKE -->
+<section class="page" aria-label="Bike">
+  <div class="top c"><span class="t"><span class="dot" style="background:var(--green)"></span>BIKE</span><span class="clock" data-clock>--:--</span><span>TAP TO CHANGE</span></div>
+  <div class="tiles c">
+    <button type="button" class="tile" id="t-trip"><span class="lbl">Trip</span><span class="val" id="b-trip">0.0<small> km</small></span><span class="hint">Tap: <b>reset trip</b></span></button>
+    <button type="button" class="tile" id="t-fuel"><span class="lbl">Fuel range</span><span class="val" id="b-range">–<small> km</small></span><span class="hint" id="b-fuelhint">Tap: <b>just filled up</b></span></button>
+    <button type="button" class="tile" id="t-service"><span class="lbl">Service</span><span class="val" id="b-service">–<small> km</small></span><span class="hint">Tap: <b>service done</b></span></button>
+    <button type="button" class="tile" id="t-odo"><span class="lbl">Odometer</span><span class="val" id="b-odo">0<small> km</small></span><span class="hint">Tap: <b>set km</b></span></button>
+    <div class="tile"><span class="lbl">Total ride time</span><span class="val" id="b-hours">0.0<small> h</small></span><span class="hint">Moving time since install</span></div>
+    <button type="button" class="tile" id="t-set"><span class="lbl">Settings</span><span class="val" style="font-size:5vmin;line-height:1.3" id="b-set">–</span><span class="hint">Tap: <b>tank range, service, L/R</b></span></button>
+  </div>
+</section>
+
+</div>
+
+<div id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+
+<div id="start">
+  <h1 class="c">MAXI <span>DASH</span></h1>
+  <p>Mount the phone in landscape on the handlebar. Allow location and motion so speed, km, map and lean angle work. Swipe left and right for pages.</p>
+  <div class="btns"><button type="button" id="go" class="c">START</button><button type="button" id="demo" class="c">DEMO</button></div>
+  <div id="msg"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const G = 9.81;
+
+// ---------- saved data ----------
+const KEY = 'maxidash-v1';
+const S = Object.assign({odo:0, rideSec:0, fuelKm:0, tankRange:100, serviceLeft:1000, serviceInterval:1000, flip:false}, (()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+
+// ---------- live ride state ----------
+const R = {
+  speed:0, shown:0, trip:0, tripSec:0, max:0,
+  lean:0, latG:0, lonG:0, maxL:0, maxR:0, maxBrake:0, maxAccel:0,
+  alt:null, altRef:null, climb:0,
+  last:null, lastSpeed:null, lastT:null, acc:null, fixT:0,
+  t0:null, armed:true, t30:null, t45:null,
+  yaw:0, grav:{x:0,y:0,z:0}, route:[], trail:[]
+};
+
+// ---------- helpers ----------
+const fmt1 = n => (Math.round(n*10)/10).toFixed(1);
+const km = m => m/1000;
+const hav = (a,b) => { const r=6371000, toR=Math.PI/180;
+  const dLat=(b.lat-a.lat)*toR, dLon=(b.lon-a.lon)*toR;
+  const s=Math.sin(dLat/2)**2+Math.cos(a.lat*toR)*Math.cos(b.lat*toR)*Math.sin(dLon/2)**2;
+  return 2*r*Math.asin(Math.sqrt(s)); };
+const set = (id, html) => { const e=$(id); if(e && e.innerHTML!==html) e.innerHTML=html; };
+const hm = s => { s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h? h+':'+String(m).padStart(2,'0')+'h' : m+':'+String(s%60).padStart(2,'0'); };
+
+// ---------- speed bar ----------
+const segs=$('segs'); const NSEG=30;
+for(let i=0;i<NSEG;i++){ const s=document.createElement('i'); s.style.height=(40+60*i/(NSEG-1))+'%'; segs.appendChild(s); }
+const segEls=[...segs.children];
+
+// ---------- GPS ----------
+function onPos(p){
+  const c=p.coords, t=p.timestamp||Date.now();
+  const pt={lat:c.latitude, lon:c.longitude};
+  R.acc=c.accuracy; R.fixT=Date.now();
+  let d=0, dt=0;
+  if(R.last){ d=hav(R.last,pt); dt=(t-R.lastT)/1000; }
+  let v = (c.speed!=null && c.speed>=0) ? c.speed : (dt>0 ? d/dt : 0);
+  if(v*3.6 < 2) v = 0;                         // ignore GPS drift when standing
+  const good = c.accuracy!=null && c.accuracy<=30;
+
+  if(good && v>0 && dt>0 && dt<10){
+    R.trip+=d; S.odo+=d; S.fuelKm+=d; S.serviceLeft-=d/1000;
+  }
+  // longitudinal g from speed change
+  if(R.lastSpeed!=null && dt>0 && dt<5){
+    const g=(v-R.lastSpeed)/dt/G;
+    if(Math.abs(g)<1.2){
+      R.lonG = R.lonG*0.5 + g*0.5;
+      if(v>1.5){ if(R.lonG>R.maxAccel) R.maxAccel=R.lonG; if(-R.lonG>R.maxBrake) R.maxBrake=-R.lonG; }
+    }
+  }
+  // 0-30 / 0-45 timers
+  const kmh=v*3.6;
+  if(kmh<1) { R.armed=true; R.t0=null; }
+  else if(R.armed && R.t0==null) R.t0=t;
+  if(R.t0!=null){
+    const el=(t-R.t0)/1000;
+    if(kmh>=30 && !R.got30){ R.got30=true; R.t30 = R.t30==null ? el : Math.min(R.t30, el); }
+    if(kmh>=45 && !R.got45){ R.got45=true; R.t45 = R.t45==null ? el : Math.min(R.t45, el); }
+    if(el>40 || (R.got30 && R.got45)){ R.armed=false; R.t0=null; }
+  }
+  if(kmh<1){ R.got30=false; R.got45=false; }
+  // altitude + climb
+  if(c.altitude!=null && good){
+    R.alt=c.altitude;
+    if(R.altRef==null) R.altRef=c.altitude;
+    const da=c.altitude-R.altRef;
+    if(da>3){ R.climb+=da; R.altRef=c.altitude; } else if(da<-3) R.altRef=c.altitude;
+  }
+  R.speed=v; if(kmh>R.max) R.max=kmh;
+  if(good){ R.last=pt; R.lastT=t; } else if(!R.last){ R.last=pt; R.lastT=t; }
+  R.lastSpeed=v;
+  // route for map
+  if(good){
+    const lr=R.route[R.route.length-1];
+    if(!lr || hav({lat:lr[0],lon:lr[1]},pt)>5){ R.route.push([pt.lat,pt.lon]); if(R.route.length>5000) R.route.shift(); updateMap(pt); }
+  }
+}
+function onErr(e){ set('msg', e.code===1 ? 'Location is blocked. Allow it in Settings › Privacy › Location › Safari Websites.' : 'GPS error: '+e.message); }
+
+// ---------- motion (lean + lateral g) ----------
+function onMotion(e){
+  const a=e.accelerationIncludingGravity, r=e.rotationRate;
+  if(!a || !r) return;
+  const k=0.08;
+  R.grav.x+= (a.x-R.grav.x)*k; R.grav.y+=(a.y-R.grav.y)*k; R.grav.z+=(a.z-R.grav.z)*k;
+  const gx=R.grav.x, gy=R.grav.y, gz=R.grav.z, gl=Math.hypot(gx,gy,gz)||1;
+  // yaw rate = rotation around the "up" axis (deg/s -> rad/s)
+  const yaw=((r.beta||0)*gx + (r.gamma||0)*gy + (r.alpha||0)*gz)/gl*Math.PI/180;
+  R.yaw = R.yaw*0.8 + yaw*0.2;
+}
+function updateLean(){
+  const v=R.speed;
+  let s = v>1.5 ? v*R.yaw/G : 0;           // v*w/g = sin(lean) in a steady turn
+  if(S.flip) s=-s;
+  s=Math.max(-0.95,Math.min(0.95,s));
+  const lean=Math.asin(s)*180/Math.PI;
+  R.lean = R.lean*0.7 + lean*0.3;
+  R.latG = R.latG*0.7 + s*0.3;
+  if(v*3.6>10){ if(R.lean<-R.maxL) R.maxL=-R.lean; if(R.lean>R.maxR) R.maxR=R.lean; }
+}
+
+// ---------- map ----------
+let map=null, line=null, me=null, follow=true;
+function initMap(){
+  if(map || typeof L==='undefined') return;
+  $('nomap').remove();
+  map=L.map('map',{zoomControl:false,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,tap:false}).setView([46.948,7.447],16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  line=L.polyline([], {color:'#C9A24A', weight:5, opacity:.9}).addTo(map);
+  me=L.circleMarker([46.948,7.447],{radius:8,color:'#000',weight:3,fillColor:'#F2EEE4',fillOpacity:1}).addTo(map);
+  $('zin').onclick=()=>map.zoomIn(); $('zout').onclick=()=>map.zoomOut();
+}
+function updateMap(pt){
+  if(!map) return;
+  line.setLatLngs(R.route); me.setLatLng([pt.lat,pt.lon]);
+  if(follow) map.panTo([pt.lat,pt.lon],{animate:false});
+}
+
+// ---------- page dots ----------
+const pages=$('pages'), dots=[...$('dots').children];
+pages.addEventListener('scroll',()=>{
+  const i=Math.round(pages.scrollLeft/pages.clientWidth);
+  dots.forEach((d,j)=>d.classList.toggle('on',i===j));
+  if(i===2 && map) map.invalidateSize();
+},{passive:true});
+
+// ---------- bike tiles ----------
+$('t-trip').onclick=()=>{ if(confirm('Reset trip, max values and timers?')){ Object.assign(R,{trip:0,tripSec:0,max:0,maxL:0,maxR:0,maxBrake:0,maxAccel:0,climb:0,t30:null,t45:null,route:[]}); if(line) line.setLatLngs([]); } };
+$('t-fuel').onclick=()=>{ if(confirm('Just filled up? Range starts again.')){ S.fuelKm=0; save(); } };
+$('t-service').onclick=()=>{ if(confirm('Service done? Countdown starts again.')){ S.serviceLeft=S.serviceInterval; save(); } };
+$('t-odo').onclick=()=>{ const v=prompt('Odometer in km', Math.round(km(S.odo))); if(v!==null && !isNaN(+v)){ S.odo=+v*1000; save(); } };
+$('t-set').onclick=()=>{
+  const a=prompt('Range on a full tank (km)', S.tankRange); if(a!==null && +a>0) S.tankRange=+a;
+  const b=prompt('Service every … km', S.serviceInterval); if(b!==null && +b>0){ S.serviceInterval=+b; if(S.serviceLeft>S.serviceInterval) S.serviceLeft=S.serviceInterval; }
+  S.flip = confirm('Lean shows the wrong side (left/right swapped)?\nOK = swap it, Cancel = keep it.') ? !S.flip : S.flip;
+  save();
+};
+
+// ---------- render ----------
+function render(){
+  const now=new Date();
+  const clk=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  document.querySelectorAll('[data-clock]').forEach(e=>{ if(e.textContent!==clk) e.textContent=clk; });
+  const age=(Date.now()-R.fixT)/1000;
+  let gps='GPS …', cls='';
+  if(R.fixT && age<5){ gps = 'GPS ±'+Math.max(1,Math.round(R.acc))+' m'; cls = R.acc<=15?'ok':(R.acc<=30?'':'warn'); }
+  else if(R.fixT) { gps='GPS LOST'; cls='warn'; }
+  document.querySelectorAll('[data-gps]').forEach(e=>{ if(e.textContent!==gps){ e.textContent=gps; e.className=cls; } });
+
+  updateLean();
+  R.shown += (R.speed*3.6 - R.shown)*0.35;
+  const sp=Math.round(R.shown);
+  set('r-speed', String(sp));
+  set('m-speed', sp+'<small> km/h</small>');
+  segEls.forEach((s,i)=>{ const at=(i+1)/NSEG*60; s.style.background = at<=R.shown+0.01 ? (at>45?'#D9534A':'#C9A24A') : (at>45?'#3A1C1A':'#221F1A'); });
+
+  set('r-max', Math.round(R.max)+'<small> km/h</small>');
+  const avg = R.tripSec>5 ? km(R.trip)/(R.tripSec/3600) : 0;
+  set('r-avg', Math.round(avg)+'<small> km/h</small>');
+  const la=Math.round(Math.abs(R.lean)), side = la<1?'':(R.lean<0?'L ':'R ');
+  set('r-lean', side+la+'°'); set('g-lean', side+la+'°');
+  const altTxt = R.alt==null?'–':Math.round(R.alt);
+  set('r-alt', altTxt+'<small> m</small>'); set('m-alt', altTxt+'<small> m</small>');
+  set('m-climb', '+'+Math.round(R.climb)+'<small> m</small>');
+  const tripTxt = fmt1(km(R.trip))+'<small> km</small>';
+  set('r-trip', tripTxt); set('m-trip', tripTxt); set('b-trip', tripTxt);
+  set('r-odo', Math.round(km(S.odo))+'<small> km</small>'); set('b-odo', Math.round(km(S.odo))+'<small> km</small>');
+  set('r-time', hm(R.tripSec));
+  const range = Math.max(0, S.tankRange - km(S.fuelKm));
+  const rTxt = '~'+Math.round(range)+'<small> km</small>';
+  set('r-range', rTxt); set('b-range', rTxt);
+  $('r-range').classList.toggle('warn', range<15); $('b-range').classList.toggle('warn', range<15);
+  set('b-service', Math.round(S.serviceLeft)+'<small> km</small>'); $('b-service').classList.toggle('warn', S.serviceLeft<50);
+  set('b-hours', fmt1(S.rideSec/3600)+'<small> h</small>');
+  set('b-set', 'Tank '+S.tankRange+' km<br>Service '+S.serviceInterval+' km<br>L/R '+(S.flip?'swapped':'normal'));
+
+  set('g-ml', Math.round(R.maxL)+'°'); set('g-mr', Math.round(R.maxR)+'°');
+  set('g-mb', R.maxBrake.toFixed(2)+' g'); set('g-ma', R.maxAccel.toFixed(2)+' g');
+  set('g-30', R.t30==null?'–':R.t30.toFixed(1)+' s'); set('g-45', R.t45==null?'–':R.t45.toFixed(1)+' s');
+
+  // g-meter: x = lateral, y = longitudinal (brake up). full ring = 0.9 g
+  const sc=140/0.9;
+  const x=150+Math.max(-0.9,Math.min(0.9,R.latG))*sc, y=150-Math.max(-0.9,Math.min(0.9,-R.lonG))*sc;
+  const dot=$('gdot'); dot.setAttribute('cx',x.toFixed(1)); dot.setAttribute('cy',y.toFixed(1));
+  R.trail.push(x.toFixed(0)+','+y.toFixed(0)); if(R.trail.length>60) R.trail.shift();
+  $('gtrail').setAttribute('points', R.trail.join(' '));
+}
+
+// moving-time clock + autosave
+setInterval(()=>{ if(R.speed*3.6>=2){ R.tripSec++; S.rideSec++; } },1000);
+setInterval(save,5000);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') save(); else keepAwake(); });
+
+// keep screen on
+let lock=null;
+async function keepAwake(){ try{ if('wakeLock' in navigator && !lock){ lock=await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>lock=null); } }catch(e){} }
+
+// ---------- Spotify (needs Premium for play/pause/skip) ----------
+const SP={tok:null,refresh:null,exp:0,playing:false};
+try{ Object.assign(SP, JSON.parse(localStorage.getItem('maxidash-sp')||'{}')); }catch(e){}
+const spSave=()=>{ try{ localStorage.setItem('maxidash-sp', JSON.stringify({tok:SP.tok,refresh:SP.refresh,exp:SP.exp})); }catch(e){} };
+const REDIRECT = location.origin + location.pathname;
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function spMsg(t){ set('m-msg', t); }
+async function spConnect(){
+  if(!S.spotifyId){ spSetup(); if(!S.spotifyId) return; }
+  if(!crypto.subtle){ spMsg('Spotify needs the app to run on https (GitHub Pages).'); return; }
+  const arr=new Uint8Array(48); crypto.getRandomValues(arr);
+  const verifier=b64url(arr);
+  localStorage.setItem('maxidash-spv', verifier);
+  const challenge=b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const q=new URLSearchParams({response_type:'code',client_id:S.spotifyId,scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing',code_challenge_method:'S256',code_challenge:challenge,redirect_uri:REDIRECT});
+  location.href='https://accounts.spotify.com/authorize?'+q;
+}
+function spSetup(){
+  const v=prompt('Spotify Client ID (from developer.spotify.com › Dashboard › your app).\nRedirect URI to add there:\n'+REDIRECT, S.spotifyId||'');
+  if(v!==null){ S.spotifyId=v.trim(); save(); }
+}
+async function spToken(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+  if(!r.ok) throw new Error('token '+r.status);
+  const j=await r.json();
+  SP.tok=j.access_token; if(j.refresh_token) SP.refresh=j.refresh_token; SP.exp=Date.now()+(j.expires_in-60)*1000; spSave();
+}
+async function spHandleRedirect(){
+  const q=new URLSearchParams(location.search), code=q.get('code');
+  if(!code) return;
+  history.replaceState(null,'',location.pathname);
+  try{ await spToken({grant_type:'authorization_code',code,redirect_uri:REDIRECT,client_id:S.spotifyId,code_verifier:localStorage.getItem('maxidash-spv')||''}); spMsg('Spotify connected.'); }
+  catch(e){ spMsg('Spotify login failed. Check the Client ID and Redirect URI.'); }
+}
+async function spApi(method, path){
+  if(!SP.tok) return null;
+  if(Date.now()>SP.exp && SP.refresh){ try{ await spToken({grant_type:'refresh_token',refresh_token:SP.refresh,client_id:S.spotifyId}); }catch(e){ SP.tok=null; spSave(); return null; } }
+  const r=await fetch('https://api.spotify.com/v1/me/player'+path,{method,headers:{Authorization:'Bearer '+SP.tok}});
+  if(r.status===401){ SP.exp=0; return null; }
+  if(r.status===403){ spMsg('Play/pause/skip needs Spotify Premium.'); return null; }
+  if(r.status===404){ spMsg('Start Spotify on this phone first, then control it here.'); return null; }
+  if(r.status===204 || !r.headers.get('content-type')?.includes('json')) return {};
+  return r.json();
+}
+async function spPoll(){
+  if(!SP.tok){ $('m-connect').style.display=''; return; }
+  $('m-connect').style.display='none';
+  let j; try{ j=await spApi('GET',''); }catch(e){ return; }
+  if(!j || !j.item){ if(j) { set('m-title','Nothing playing'); set('m-artist','Start a song in Spotify.'); } return; }
+  SP.playing=!!j.is_playing;
+  set('m-title', j.item.name.replace(/</g,'&lt;'));
+  set('m-artist', (j.item.artists||[]).map(a=>a.name).join(', ').replace(/</g,'&lt;'));
+  const img=j.item.album?.images?.[0]?.url; if(img) $('m-cover').style.backgroundImage='url("'+img+'")';
+  $('m-prog').style.width=(100*(j.progress_ms||0)/(j.item.duration_ms||1)).toFixed(1)+'%';
+  $('m-playicon').innerHTML = SP.playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 5v14l12-7z"/>';
+}
+$('m-connect').onclick=spConnect;
+$('m-setup').onclick=spSetup;
+$('m-play').onclick=async()=>{ await spApi('PUT', SP.playing?'/pause':'/play'); SP.playing=!SP.playing; setTimeout(spPoll,400); };
+$('m-next').onclick=async()=>{ await spApi('POST','/next'); setTimeout(spPoll,600); };
+$('m-prev').onclick=async()=>{ await spApi('POST','/previous'); setTimeout(spPoll,600); };
+spHandleRedirect().then(spPoll);
+setInterval(spPoll,4000);
+
+// ---------- start ----------
+async function begin(demo){
+  if(!demo && typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
+    try{ const r=await DeviceMotionEvent.requestPermission(); if(r!=='granted') set('msg','Motion not allowed: lean angle and g-force stay at 0.'); }catch(e){}
+  }
+  keepAwake();
+  $('start').style.display='none';
+  initMap();
+  setInterval(render,100);
+  if(demo) return runDemo();
+  window.addEventListener('devicemotion', onMotion);
+  if('geolocation' in navigator) navigator.geolocation.watchPosition(onPos, e=>{ onErr(e); $('start').style.display='flex'; }, {enableHighAccuracy:true, maximumAge:0, timeout:15000});
+  else set('msg','No GPS in this browser.');
+}
+$('go').onclick=()=>begin(false);
+$('demo').onclick=()=>begin(true);
+
+// ---------- demo: fake ride so you can check the screens ----------
+function runDemo(){
+  let t=0, lat=46.948, lon=7.447, head=0, alt=540;
+  setInterval(()=>{
+    t++;
+    const v=Math.max(0, 12.5*Math.sin(t/14)+3);          // m/s, 0..~55 km/h
+    const turn=0.25*Math.sin(t/6);                        // rad/s
+    head+=turn; lat+=v*Math.cos(head)/111000; lon+=v*Math.sin(head)/(111000*Math.cos(lat*Math.PI/180));
+    alt+=Math.sin(t/20)*1.5;
+    R.yaw=turn;
+    onPos({timestamp:Date.now(), coords:{latitude:lat,longitude:lon,accuracy:6,speed:v,altitude:alt}});
+  },1000);
+}
+})();
+</script>
+</body>
+</html>
